@@ -15,7 +15,7 @@ A digital twin of a railway network. It follows a clock, hears about incidents, 
 
 ## Run it
 
-You need Python 3.11 or later.
+You need Python 3.12 or later.
 
 ```bash
 python -m venv .venv

@@ -413,3 +413,16 @@ def test_map_bundles_are_served_with_script_types_and_a_csp_that_allows_them():
         csp = c.get("/").headers["content-security-policy"]
         assert "script-src" not in csp and "'unsafe-eval'" not in csp and "default-src 'self'" in csp  # scripts stay same-origin, no eval
         assert "blob:" in csp
+
+
+def test_a_model_from_another_library_version_is_skipped(tmp_path):
+    """Its hash is right, but it can't be unpickled. The server must still start."""
+    import hashlib
+    import json
+
+    from aegis import forecast
+
+    f = tmp_path / "m.joblib"
+    f.write_bytes(b"not a pickle")
+    f.with_suffix(".json").write_text(json.dumps({"sha256": hashlib.sha256(f.read_bytes()).hexdigest()}))
+    assert forecast.load(f) is None

@@ -1,0 +1,20 @@
+# One-click deploy on Render: New > Blueprint, pick this repository.
+services:
+  - type: web
+    name: aegis
+    runtime: docker
+    plan: free
+    healthCheckPath: /readyz
+    envVars:
+      - key: PORT             # where Render sends requests; the same as AEGIS_PORT in the Dockerfile
+        value: 8000
+      - key: AEGIS_TRAINS     # the free plan has a tenth of a CPU, so the demo starts smaller
+        value: 150
+      - key: AEGIS_MAX_TRAINS
+        value: 200
+      - key: AEGIS_PERSIST    # every restart begins with a clean timetable
+        value: 0
+      - key: FORWARDED_ALLOW_IPS  # Render's proxy passes on the visitor's address, which the rate limit needs
+        value: "*"
+    # This is an open demo: all visitors share one simulation and may change it.
+    # Set AEGIS_API_KEY under Environment to allow changes only with a key.

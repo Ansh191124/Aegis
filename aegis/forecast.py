@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import random
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
@@ -23,6 +24,8 @@ import numpy as np
 
 from . import catalog, kpi
 from .engine import Engine
+
+log = logging.getLogger("aegis.forecast")
 
 FEATURES = [
     "duration_min", "hour", "seg_km", "seg_single", "seg_load", "seg_trains", "seg_weight",
@@ -174,7 +177,11 @@ def load(path: Path) -> Surrogate | None:
         return None
     import joblib
 
-    d = joblib.load(path)
+    try:
+        d = joblib.load(path)
+    except Exception:  # made by another scikit-learn version: the twin works without the estimates
+        log.exception("the model can't be loaded; run `python -m aegis train` to make a new one")
+        return None
     return Surrogate(d["models"], d["metrics"])
 
 

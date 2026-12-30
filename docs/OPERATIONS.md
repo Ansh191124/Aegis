@@ -18,6 +18,12 @@ AEGIS_API_KEY=<long random value> docker compose up --build
 
 The image runs as a non-root user, with a read-only root file system, no extra capabilities and a data volume at `/data`. The port is bound to localhost. **The image has not been built or tested in this repository's development session**, because no Docker daemon was running. CI builds it and checks `/readyz`.
 
+## Run on Render
+
+In Render choose **New > Blueprint** and pick this repository. `render.yaml` sets up the free plan: 150 trains, no journal, and no API key, so every visitor shares one simulation and may change it. The free plan sleeps after 15 minutes without visitors. The next visit wakes it, which takes a minute or two, and starts a fresh timetable.
+
+GitHub Pages and Vercel don't fit, because the twin is one long-running process with its state in memory.
+
 ## Before exposing it
 
 - Set `AEGIS_API_KEY`. Without it anyone who can reach the port can change the twin.
