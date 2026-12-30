@@ -1,0 +1,29 @@
+{
+ "sha256": "da9350bd56ecaeb395aaf91701f7c8cb7e232094b4c07ae1e9e54439752ce3d0",
+ "metrics": {
+  "samples": 2400,
+  "test_samples": 480,
+  "mae_minutes": 64.8,
+  "median_abs_error_minutes": 0.0,
+  "baseline_mae_minutes": 340.9,
+  "interval_coverage_80": 0.915,
+  "mean_delay_minutes": 287.5,
+  "mean_recovered_share": 0.576,
+  "features": [
+   "duration_min",
+   "hour",
+   "seg_km",
+   "seg_single",
+   "seg_load",
+   "seg_trains",
+   "seg_weight",
+   "detour_ratio",
+   "detour_load",
+   "running",
+   "wait_delay_min",
+   "wait_weighted_min",
+   "wait_late",
+   "conflicts"
+  ]
+ }
+}

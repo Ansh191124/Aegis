@@ -1,0 +1,14 @@
+.venv
+.git
+.github
+.claude
+data
+**/__pycache__
+.pytest_cache
+.hypothesis
+.ruff_cache
+tests
+benchmarks
+docs
+models/surrogate_data.npz
+ui/node_modules

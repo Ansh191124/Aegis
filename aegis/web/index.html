@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AEGIS · Railway Digital Twin</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body data-screen="command">
+<header id="top">
+  <div class="brand"><span class="logo" aria-hidden="true"></span><div><b>AEGIS</b><small id="scn">Railway digital twin</small></div></div>
+  <div class="clockbox" title="The time inside the simulation"><div id="clock" aria-live="off">--:--</div><small id="day">day 1</small></div>
+  <div class="ctl">
+    <button id="play" class="primary" title="Start or stop time">Play</button>
+    <label class="speed" title="How fast simulated time runs">Speed
+      <select id="speed" aria-label="Clock speed"><option value="60">1 min per second</option><option value="180" selected>3 min per second</option><option value="600">10 min per second</option><option value="1800">30 min per second</option></select></label>
+    <label class="switch" title="Lets random problems (signal failures, fog, floods) arrive by themselves. A real system would get these from the control centre."><input type="checkbox" id="live"><span>Random problems</span></label>
+    <span id="livebadge" class="badge" hidden>ON</span>
+  </div>
+  <div class="kpis" id="kpis" aria-label="Key figures"></div>
+  <div class="safety" id="safety" title="Every plan is checked by a separate program before it can be used">Safety check <b>✓</b></div>
+  <button id="tourbtn" class="ghost" title="Take the 1-minute tour">? Tour</button>
+</header>
+
+<nav id="screens" aria-label="Screens">
+  <button data-screen="command" aria-selected="true" title="The whole network at a glance">Command Centre</button>
+  <button data-screen="network" title="The map and the network graph">Network Twin</button>
+  <button data-screen="trains" title="Every train: where it is and why it is late">Train Operations</button>
+  <button data-screen="conflicts" title="Where trains are held up and where the plan has no spare time">Conflict Intelligence</button>
+  <button data-screen="sched" title="Compare ways to re-plan the timetable and apply one">Scheduling Lab<span id="jobdot" class="dot" hidden></span></button>
+  <button data-screen="sim" title="Break things and ask what-if questions">Simulation Lab</button>
+</nav>
+<section id="story" class="story calm" aria-live="polite"></section>
+<div id="alerts" role="status" hidden></div>
+
+<main id="s-main">
+  <section class="stage">
+    <div class="mapwrap" id="mapwrap">
+      <div id="geo" class="geo" hidden aria-label="Map of the network with moving trains"></div>
+      <canvas id="map" role="img" aria-label="Map of the network with moving trains"></canvas>
+      <div class="maptools">
+        <label>Colour trains by <select id="colorMode"><option value="late">how late</option><option value="kind">type of train</option></select></label>
+        <label><input type="checkbox" id="lyLoad" checked> Show busy lines</label>
+        <label><input type="checkbox" id="lyTrails" checked> Motion trails</label>
+        <label><input type="checkbox" id="lyLabels" checked> Names</label>
+        <button id="fit" title="Reset the view">Reset view</button>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div id="graph" class="graph" hidden></div>
+      <div class="mapbar">
+        <div class="viewtoggle" id="viewtoggle"><button id="viewMap" aria-pressed="true">Map</button><button id="viewGraph" aria-pressed="false">Network graph</button></div>
+        <div class="viewtools" id="viewtools"><button id="tlBtn" title="Give the map the whole height">Hide timeline</button><button id="wideBtn" title="Give the map the whole width. Details slide in when you click something.">Hide side panel</button><button id="fsBtn" title="Fill the whole screen (Esc to leave)">Full screen</button></div>
+      </div>
+      <div id="tip" class="tip" hidden></div>
+      <div id="previewbar" class="preview" hidden><span id="previewtxt"></span><button id="tonow">Back to now</button><button id="jump">Move the twin clock here</button></div>
+    </div>
+    <div class="split h" id="splitH" role="separator" aria-orientation="horizontal" aria-label="Resize the timeline" title="Drag to resize. Double-click to reset." tabindex="0"></div>
+    <div class="timeline" id="timeline">
+      <input id="scrub" type="range" min="0" max="1" step="30" aria-label="Look at another time" title="Drag to see the plan at another time">
+      <div class="marey-head"><b>Train timeline</b>
+        <select id="corridor" aria-label="Route"></select>
+        <select id="window" aria-label="Time window"><option value="21600">6 h</option><option value="43200" selected>12 h</option><option value="86400">24 h</option></select>
+        <small>Time goes left to right, the route top to bottom. Each line is a train: a steep line is moving, a flat one is waiting. Red bands are closed track.</small></div>
+      <canvas id="marey" role="img" aria-label="Time-distance chart of trains along the route"></canvas>
+    </div>
+  </section>
+
+  <div class="split v" id="splitV" role="separator" aria-orientation="vertical" aria-label="Resize the side panel" title="Drag to resize. Double-click to reset." tabindex="0"></div>
+  <aside class="dock" id="dock">
+    <button id="dockClose" class="ghost" hidden>Close ✕</button>
+    <nav role="tablist" id="tabs">
+      <button role="tab" data-tab="overview" aria-selected="true" title="The state of the whole network">Summary</button>
+      <button role="tab" data-tab="inspect" title="Whatever you clicked on the map">Inspect</button>
+      <button role="tab" data-tab="learn" title="What everything means">Learn</button>
+    </nav>
+    <div class="panels">
+      <div class="panel" id="p-overview"></div>
+      <div class="panel" id="p-inspect" hidden></div>
+      <div class="panel" id="p-learn" hidden></div>
+    </div>
+    <footer>Research software. Not certified. Must not be used to control real trains. Network, positions and timetable are stylised.</footer>
+  </aside>
+</main>
+<section class="screen" id="s-trains" hidden aria-label="Train Operations"><div class="panel" id="p-trains"></div></section>
+<section class="screen" id="s-conflicts" hidden aria-label="Conflict Intelligence"><div class="panel" id="p-conflicts"></div></section>
+<section class="screen" id="s-sched" hidden aria-label="Scheduling Lab"><div class="panel narrow" id="p-recover"></div></section>
+<section class="screen" id="s-sim" hidden aria-label="Simulation Lab"><div class="twocol"><div class="panel" id="p-disrupt"></div><div class="panel" id="p-ai"></div></div></section>
+<dialog id="keydlg"><form method="dialog"><p>This twin needs an API key to change anything.</p><input id="keyin" type="password" autocomplete="off" placeholder="API key"><div class="row"><button value="ok" class="primary">Use key</button><button value="x">Cancel</button></div></form></dialog>
+<div id="tour" hidden><div class="spot"></div><div class="tourcard" role="dialog" aria-modal="true" aria-labelledby="tourh"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

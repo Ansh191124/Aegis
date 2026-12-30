@@ -1,0 +1,18 @@
+{
+  "name": "aegis-ui-build",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Build-time only. Bundles MapLibre, PixiJS and React Flow into aegis/web/vendor. The running app needs no Node.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@xyflow/react": "13.1.0",
+    "esbuild": "0.28.2",
+    "maplibre-gl": "6.23.1",
+    "pixi.js": "8.24.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+.hypothesis/
+.venv/
+
+data/
+.claude/settings.local.json
+*.egg-info/
+dist/
+build/
+.ruff_cache/
+ui/node_modules/

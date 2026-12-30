@@ -1,0 +1,20 @@
+services:
+  aegis:
+    build: .
+    image: aegis-twin:2.0
+    ports:
+      - "127.0.0.1:8000:8000"   # published on this machine only; put TLS and authentication in front before exposing it
+    environment:
+      AEGIS_API_KEY: ${AEGIS_API_KEY:-}        # set one to protect everything that changes the twin
+      AEGIS_NETWORK: ${AEGIS_NETWORK:-india}
+      AEGIS_TRAINS: ${AEGIS_TRAINS:-400}
+      AEGIS_LOG_LEVEL: ${AEGIS_LOG_LEVEL:-INFO}
+    volumes:
+      - aegis-data:/data                        # the journal and the audit log
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  aegis-data:

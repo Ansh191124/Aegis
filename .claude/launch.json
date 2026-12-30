@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "aegis",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "aegis", "serve", "--port", "8765"],
+      "port": 8765,
+      "env": { "AEGIS_PERSIST": "0", "AEGIS_LOG_JSON": "0", "AEGIS_TRAINS": "400" }
+    }
+  ]
+}
