@@ -30,9 +30,9 @@ jobs:
       - run: docker build -t aegis-twin .
       - name: the container starts and reports ready
         run: |
-          docker run -d --name t -p 8000:8000 aegis-twin
+          docker run -d --name aegis --memory 512m -e AEGIS_TRAINS=150 -e AEGIS_PERSIST=0 -p 8000:8000 aegis-twin
           for i in $(seq 1 40); do curl -fs localhost:8000/readyz && exit 0; sleep 3; done
-          docker logs t; exit 1
+          docker logs aegis; exit 1
 
   ui-bundles:
     name: ui bundles are up to date
